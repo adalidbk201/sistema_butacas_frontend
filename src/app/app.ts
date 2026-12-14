@@ -1,5 +1,10 @@
-import { Component, signal } from '@angular/core';
+
+import { Component, inject, OnInit } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { HttpClient } from '@angular/common/http';
+
+import { AuthService } from './core/services/auth.service';
+import { environment } from '../environment/environment';
 
 @Component({
   selector: 'app-root',
@@ -7,6 +12,46 @@ import { RouterOutlet } from '@angular/router';
   templateUrl: './app.html',
   styleUrl: './app.scss'
 })
-export class App {
-  protected readonly title = signal('sistema_butacas_frontend');
+export class App implements OnInit {
+
+  private readonly http = inject(HttpClient);
+  private readonly authService = inject(AuthService);
+
+  ngOnInit(): void {
+
+    console.log(
+      '¿Usuario autenticado?',
+      this.authService.estaAutenticado()
+    );
+
+    if (!this.authService.estaAutenticado()) {
+      return;
+    }
+
+    // Datos del usuario
+    console.log(
+      'ID USUARIO:',
+      this.authService.obtenerIdUsuario()
+    );
+
+    console.log(
+      'NOMBRE DE USUARIO:',
+      this.authService.obtenerNombreUsuario()
+    );
+
+    console.log(
+      'NOMBRE COMPLETO:',
+      this.authService.obtenerNombreCompleto()
+    );
+
+    // Prueba de comunicación con Django
+    this.http.get(`${environment.API}/health/`).subscribe({
+      next: (respuesta) => {
+        console.log('RESPUESTA DJANGO:', respuesta);
+      },
+      error: (error) => {
+        console.error('ERROR DJANGO:', error);
+      }
+    });
+  }
 }
