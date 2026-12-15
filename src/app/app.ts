@@ -45,13 +45,13 @@ export class App implements OnInit {
     );
 
     // Prueba de comunicación con Django
-    this.http.get(`${environment.API}/health/`).subscribe({
-      next: (respuesta) => {
-        console.log('RESPUESTA DJANGO:', respuesta);
-      },
-      error: (error) => {
-        console.error('ERROR DJANGO:', error);
-      }
-    });
+    // this.http.get(`${environment.API}/health/`).subscribe({
+    //   next: (respuesta) => {
+    //     console.log('RESPUESTA DJANGO:', respuesta);
+    //   },
+    //   error: (error) => {
+    //     console.error('ERROR DJANGO:', error);
+    //   }
+    // });
   }
 }

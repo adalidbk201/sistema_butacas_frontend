@@ -1,9 +1,9 @@
 import { Component, signal, inject, computed } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { Router } from '@angular/router';
-import { KeycloakService } from 'keycloak-angular'; // <-- IMPORTANTE: Servicio de Keycloak
-import { ToastGlobal } from '../../components/toast-global/toast-global';// Asegúrate que el nombre coincida
+import { KeycloakService } from 'keycloak-angular';
 import { ThemeService } from '../../core/services/theme.service';
+import { ToastGlobal} from '../../components/toast-global/toast-global'
 
 interface ItemMenu {
   label: string;
@@ -21,16 +21,14 @@ interface CategoriaMenu {
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [RouterLink, RouterLinkActive, RouterOutlet, ToastGlobal], // Ajusta el nombre si tu componente se llama diferente
+  imports: [RouterLink, RouterLinkActive, RouterOutlet, ToastGlobal],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.scss',
 })
 export class Dashboard {
   readonly themeService = inject(ThemeService);
-  private readonly router = inject(Router);
-  
-  // Inyectamos el servicio de Keycloak en lugar del AuthService antiguo
   private readonly keycloak = inject(KeycloakService);
+  private readonly router = inject(Router);
 
   // =========================
   // TEMA
@@ -40,20 +38,28 @@ export class Dashboard {
   }
 
   // =========================
-  // ROLES Y PERMISOS (LEÍDOS DESDE KEYCLOAK)
+  // ROLES (SEGURO - no explota si Keycloak no está listo)
   // =========================
   readonly esAdministrador = computed(() => {
-    // Keycloak devuelve los roles del usuario. 
-    // IMPORTANTE: Asegúrate de que 'ADMINISTRADOR' coincida EXACTAMENTE (mayúsculas/minúsculas) 
-    // con el nombre del rol que creaste en Keycloak (Client Roles o Realm Roles).
-    const roles = this.keycloak.getUserRoles();
-    return roles.includes('ADMINISTRADOR') || roles.includes('administrador') || roles.includes('admin');
+    try {
+      // Verificamos primero si hay token disponible
+      if (!this.keycloak.getKeycloakInstance().tokenParsed) {
+        return false; // Keycloak aún no cargó el token
+      }
+      const roles = this.keycloak.getUserRoles(true); // true = incluir realm roles
+      return roles.some(r => 
+        r.toLowerCase() === 'administrador' || 
+        r.toLowerCase() === 'admin'
+      );
+    } catch {
+      return false; // Si falla, no es administrador (seguro)
+    }
   });
 
   readonly menuAbierto = signal(false);
 
   // =========================
-  // MENÚ ACTUALIZADO
+  // MENÚ
   // =========================
   readonly categorias = signal<CategoriaMenu[]>([
     {
@@ -102,7 +108,7 @@ export class Dashboard {
   ]);
 
   // =========================
-  // MÉTODOS DEL MENÚ
+  // MÉTODOS
   // =========================
   abrirCerrarMenu(): void {
     this.menuAbierto.update((estado) => !estado);
@@ -123,12 +129,7 @@ export class Dashboard {
     );
   }
 
-  // =========================
-  // CERRAR SESIÓN CON KEYCLOAK
-  // =========================
   cerrarSesion(): void {
-    // El método logout de Keycloak limpia la sesión en el servidor y redirige
-    // window.location.origin asegura que vuelva a la raíz de tu app (que redirigirá al login de Keycloak)
     this.keycloak.logout(window.location.origin);
   }
 }

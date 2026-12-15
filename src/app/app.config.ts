@@ -1,4 +1,3 @@
-
 import {
   ApplicationConfig,
   provideBrowserGlobalErrorListeners
@@ -10,7 +9,7 @@ import {
 } from '@angular/common/http';
 
 import { provideRouter } from '@angular/router';
-import { provideKeycloak } from 'keycloak-angular';
+import { provideKeycloak, KeycloakService } from 'keycloak-angular'; // <-- AGREGAR KeycloakService aquí
 
 import { routes } from './app.routes';
 import { authInterceptor } from './core/interceptors/auth.interceptor';
@@ -18,6 +17,9 @@ import { authInterceptor } from './core/interceptors/auth.interceptor';
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
+
+    // 👇 AGREGAR ESTA LÍNEA (esto es lo que faltaba)
+    KeycloakService,
 
     provideKeycloak({
       config: {
