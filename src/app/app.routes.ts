@@ -6,7 +6,63 @@ export const routes: Routes = [
         loadComponent:()=>import('./layout/dashboard/dashboard').then((m)=>m.Dashboard), 
         // canActivate: [authGuard],
         children: [
-        // ... tus rutas hijas del dashboard
+            {
+                path:'asignaciones',
+                loadComponent:()=>import('./features/asignacion-butacas/pages/lista-asignacion-butacas/lista-asignacion-butacas').then((m)=>m.ListaAsignacionButacas),
+            },
+
+            {
+                path:'butacas',
+                loadComponent:()=>import('./features/butacas/pages/lista-butacas/lista-butacas').then((m)=>m.ListaButacas),
+            },
+            {
+                path:'eventos',
+                loadComponent:()=>import('./features/eventos/pages/lista-eventos/lista-eventos').then((m)=>m.ListaEventos),
+            },
+            {
+                path:'grados',
+                loadComponent:()=>import('./features/grado-academicos/pages/lista-grado-academicos/lista-grado-academicos').then((m)=>m.ListaGradoAcademicos),
+            },
+            {
+                path:'horarios',
+                loadComponent:()=>import('./features/horario-eventos/pages/lista-horario-eventos/lista-horario-eventos').then((m)=>m.ListaHorarioEventos),
+            },
+            {
+                path:'niveles',
+                loadComponent:()=>import('./features/niveles/pages/lista-niveles/lista-niveles').then((m)=>m.ListaNiveles),
+            },
+            {
+                path:'personas',
+                loadComponent:()=>import('./features/personas/pages/lista-personas/lista-personas').then((m)=>m.ListaPersonas),
+            },
+            {
+                path:'planificacion',
+                loadComponent:()=>import('./features/planificacion-programas/pages/lista-planificacion-programas/lista-planificacion-programas').then((m)=>m.ListaPlanificacionProgramas),
+            },
+            {
+                path:'programas',
+                loadComponent:()=>import('./features/programas/pages/lista-programas/lista-programas').then((m)=>m.ListaProgramas),
+            },
+            {
+                path:'salas',
+                loadComponent:()=>import('./features/salas/pages/lista-salas/lista-salas').then((m)=>m.ListaSalas),
+            },
+            {
+                path:'sectores',
+                loadComponent:()=>import('./features/sectores/pages/lista-sectores/lista-sectores').then((m)=>m.ListaSectores),
+            },
+            {
+                path:'tipos-evento',
+                loadComponent:()=>import('./features/tipo-eventos/pages/lista-tipo-eventos/lista-tipo-eventos').then((m)=>m.ListaTipoEventos),
+            },
+            {
+                path:'titulados',
+                loadComponent:()=>import('./features/titulados/pages/lista-titulados/lista-titulados').then((m)=>m.ListaTitulados),
+            },
+            {
+                path:'titulos-intermedios',
+                loadComponent:()=>import('./features/titulo-intermedios/pages/lista-titulo-intermedios/lista-titulo-intermedios').then((m)=>m.ListaTituloIntermedios),
+            },
         ]
     },
     {
