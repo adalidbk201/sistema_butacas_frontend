@@ -51,7 +51,7 @@ export class Dashboard {
     { id: 'titulados', titulo: 'Titulados y Asignación', collapse: '', items: [
       { label: 'Titulados', ruta: '/dashboard/titulados', icono: '👨‍🎓' },
       { label: 'Asignación de Butacas', ruta: '/dashboard/asignaciones', icono: '▦' },
-      { label: 'Control de Asistencia', ruta: '/dashboard/asistencia', icono: '✓' },
+      // { label: 'Control de Asistencia', ruta: '/dashboard/asistencia', icono: '✓' },
     ]},
   ]);
 
