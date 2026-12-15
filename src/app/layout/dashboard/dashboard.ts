@@ -1,6 +1,5 @@
-import { Component, signal, inject, OnInit } from '@angular/core';
+import { Component, signal, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet, Router } from '@angular/router';
-import { KeycloakService } from 'keycloak-angular';
 import { ThemeService } from '../../core/services/theme.service';
 import { ToastGlobal } from '../../components/toast-global/toast-global';
 
@@ -14,85 +13,21 @@ interface CategoriaMenu { id: string; titulo: string; items: ItemMenu[]; collaps
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.scss',
 })
-export class Dashboard implements OnInit {
+export class Dashboard {
   readonly themeService = inject(ThemeService);
   private readonly router = inject(Router);
-  private readonly keycloak = inject(KeycloakService);
 
   toggleTheme(): void {
     this.themeService.toggle();
   }
 
   readonly menuAbierto = signal(false);
-  readonly esAdministrador = signal(false);
-
-  ngOnInit(): void {
-    this.cargarRoles();
-  }
-
-  private async cargarRoles(): Promise<void> {
-    try {
-      // getToken() devuelve una PROMESA con el string del JWT.
-      // Esto SÍ existe en versiones modernas y ESPERA a que el token esté listo.
-      const token = await this.keycloak.getToken();
-      console.log('🔑 Token recibido:', token ? 'sí' : 'no');
-
-      if (!token) {
-        console.warn('⚠️ Token vacío, reintentando en 1s...');
-        setTimeout(() => this.cargarRoles(), 1000);
-        return;
-      }
-
-      const payload = this.decodificarJWT(token);
-      if (!payload) {
-        console.warn('⚠️ No se pudo decodificar el token');
-        return;
-      }
-
-      console.log('🔑 Payload:', payload);
-
-      const realmRoles: string[] = payload.realm_access?.roles ?? [];
-      const clientRoles: string[] = payload.resource_access?.['butacas']?.roles ?? [];
-      const todos = [...realmRoles, ...clientRoles];
-
-      console.log('🔑 ROLES DETECTADOS:', todos);
-
-      const esAdmin = todos.some(r =>
-        ['administrador', 'admin', 'rol_admin', 'ADMINISTRADOR', 'ADMIN']
-          .includes(r.toLowerCase())
-      );
-
-      this.esAdministrador.set(esAdmin);
-      console.log('👑 ¿Es Administrador?', esAdmin);
-    } catch (error) {
-      console.error('❌ Error cargando roles:', error);
-    }
-  }
-
-  /** Decodifica un JWT (base64url) sin librerías externas. */
-  private decodificarJWT(token: string): any {
-    try {
-      const parts = token.split('.');
-      if (parts.length < 2) return null;
-      // Convertir base64url a base64 estándar
-      let base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
-      while (base64.length % 4) base64 += '=';
-      // Decodificar UTF-8 correctamente
-      const json = decodeURIComponent(
-        atob(base64)
-          .split('')
-          .map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
-          .join('')
-      );
-      return JSON.parse(json);
-    } catch (e) {
-      console.error('❌ Error decodificando JWT:', e);
-      return null;
-    }
-  }
+  
+  // ✅ Mostrar menú completo por defecto (sin verificar roles)
+  readonly esAdministrador = true;
 
   // =========================
-  // MENÚ
+  // MENÚ COMPLETO
   // =========================
   readonly categorias = signal<CategoriaMenu[]>([
     { id: 'administracion', titulo: 'Administración', collapse: '', items: [
@@ -122,6 +57,7 @@ export class Dashboard implements OnInit {
 
   abrirCerrarMenu(): void { this.menuAbierto.update(e => !e); }
   cerrarMenu(): void { this.menuAbierto.set(false); }
+  
   toggleCategoria(id: string): void {
     this.categorias.update(cats => cats.map(c => ({
       ...c, collapse: c.id === id ? (c.collapse === 'show' ? '' : 'show') : c.collapse
@@ -129,7 +65,7 @@ export class Dashboard implements OnInit {
   }
 
   // =========================
-  // CERRAR SESIÓN (redirección directa, NO depende del servicio)
+  // CERRAR SESIÓN (redirección directa)
   // =========================
   cerrarSesion(): void {
     const url = 'https://dev-keycloak.posgradoupea.edu.bo/realms/team-psg/protocol/openid-connect/logout';

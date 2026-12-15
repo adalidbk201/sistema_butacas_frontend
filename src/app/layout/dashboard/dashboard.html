@@ -57,7 +57,7 @@
       </div>
 
       <!-- CATEGORÍAS COLAPSABLES -->
-      @if (esAdministrador()) {
+      @if (esAdministrador) {
         <div class="menu-section">
           <p class="menu-title">Gestión del Sistema</p>
           @for (categoria of categorias(); track categoria.id) {
