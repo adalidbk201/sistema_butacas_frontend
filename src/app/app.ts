@@ -66,14 +66,12 @@ export class App implements OnInit {
     }
 
     // Prueba de comunicación con Django
-      const tokenActualizado = this.authService.obtenerToken();
-
-      if (tokenActualizado) {
+      if (token) {
         this.http.get(
           `${environment.API}/academico/titulados/`,
           {
             headers: {
-              Authorization: `Bearer ${tokenActualizado}`
+              Authorization: `Bearer ${token}`
             }
           }
         ).subscribe({
@@ -81,7 +79,11 @@ export class App implements OnInit {
             console.log('RESPUESTA TITULADOS:', respuesta);
           },
           error: error => {
-            console.error('ERROR TITULADOS:', error.status, error.error);
+            console.error(
+              'ERROR TITULADOS:',
+              error.status,
+              error.error
+            );
           }
         });
       }
