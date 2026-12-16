@@ -44,6 +44,27 @@ export class App implements OnInit {
       this.authService.obtenerNombreCompleto()
     );
 
+
+    const token = this.authService.obtenerToken();
+
+    if (token) {
+      const payload = token.split('.')[1]
+        .replace(/-/g, '+')
+        .replace(/_/g, '/');
+
+      const datos = JSON.parse(
+        atob(payload.padEnd(Math.ceil(payload.length / 4) * 4, '='))
+      );
+
+      console.log('DATOS DEL TOKEN:', {
+        iss: datos.iss,
+        aud: datos.aud,
+        azp: datos.azp,
+        sub: datos.sub,
+        exp: datos.exp
+      });
+    }
+
     // Prueba de comunicación con Django
     // this.http.get(`${environment.API}/health/`).subscribe({
     //   next: (respuesta) => {
