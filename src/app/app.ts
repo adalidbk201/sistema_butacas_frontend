@@ -69,16 +69,19 @@ export class App implements OnInit {
       const tokenActualizado = this.authService.obtenerToken();
 
       if (tokenActualizado) {
-        this.http.get(`${environment.API}/health/`, {
-          headers: {
-            Authorization: `Bearer ${tokenActualizado}`
+        this.http.get(
+          `${environment.API}/academico/titulados/`,
+          {
+            headers: {
+              Authorization: `Bearer ${tokenActualizado}`
+            }
           }
-        }).subscribe({
-          next: (respuesta) => {
-            console.log('RESPUESTA DJANGO:', respuesta);
+        ).subscribe({
+          next: respuesta => {
+            console.log('RESPUESTA TITULADOS:', respuesta);
           },
-          error: (error) => {
-            console.error('ERROR DJANGO:', error.status, error.error);
+          error: error => {
+            console.error('ERROR TITULADOS:', error.status, error.error);
           }
         });
       }
