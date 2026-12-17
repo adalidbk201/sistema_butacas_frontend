@@ -2,6 +2,7 @@ import { Component, signal, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet, Router } from '@angular/router';
 import { ThemeService } from '../../core/services/theme.service';
 import { ToastGlobal } from '../../components/toast-global/toast-global';
+import { AuthService } from '../../core/services/auth.service';
 
 interface ItemMenu { label: string; ruta: string; icono: string; }
 interface CategoriaMenu { id: string; titulo: string; items: ItemMenu[]; collapse: string; }
@@ -16,6 +17,14 @@ interface CategoriaMenu { id: string; titulo: string; items: ItemMenu[]; collaps
 export class Dashboard {
   readonly themeService = inject(ThemeService);
   private readonly router = inject(Router);
+
+  private readonly authService = inject(AuthService);
+
+  readonly nombreCompleto =
+    this.authService.obtenerNombreCompleto() ?? 'Usuario';
+
+  readonly nombreUsuario =
+    this.authService.obtenerNombreUsuario() ?? '';
 
   toggleTheme(): void {
     this.themeService.toggle();
